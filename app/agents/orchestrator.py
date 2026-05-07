@@ -18,8 +18,19 @@ class Orchestrator:
 
         dataset = query_result.get("data")
 
+        validation_results = await dispatcher.run_validators(dataset)
+        validation_passed = all(r["passed"] for r in validation_results)
+        validation_errors = [e for r in validation_results for e in r["errors"]]
+
+        status = "success" if validation_passed else "partial"
+
         return {
-            "status": "success",
+            "status": status,
             "data": dataset,
-            "metadata": query_result.get("metadata")
+            "metadata": query_result.get("metadata"),
+            "validation": {
+                "passed": validation_passed,
+                "results": validation_results,
+                "errors": validation_errors
         }
+    }
